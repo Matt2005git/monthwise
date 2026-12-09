@@ -45,6 +45,17 @@ with sync_playwright() as p:
     page.select_option('#f-rep', 'weekly'); page.click('text=Add item'); page.wait_for_timeout(300)
     check('yesterday repeating item is overdue', page.locator('.od-row', has_text='Weekly thing').count() == 1)
 
+    # day note: add for yesterday, shows in the cell, not in overdue, survives reload
+    page.click('text=+ Note'); page.fill('#f-title', 'Note kept'); page.fill('#f-date', y)
+    page.click('text=Add note'); page.wait_for_timeout(300)
+    check('day note shows in month cell', page.locator('.chip.daynote', has_text='Note kept').count() == 1)
+    check('day note not in overdue', page.locator('.od-row', has_text='Note kept').count() == 0)
+    page.reload(); page.wait_for_selector('.cell', timeout=8000)
+    check('day note kept after reload', page.locator('.chip.daynote', has_text='Note kept').count() == 1)
+    page.locator('.chip.daynote', has_text='Note kept').click()
+    check('note editor hides time and done', page.locator('text=Set a time').is_hidden())
+    page.click('text=Cancel')
+
     # token is stored encrypted
     page.evaluate("Bridge.call('setSecret', {name:'githubToken', value:'github_pat_TESTVALUE123'})")
     stored = page.evaluate("localStorage.getItem('mw.secret.githubToken')")

@@ -2,6 +2,7 @@
 
 Month-view calendar that installs as an app on Windows and Android from the browser. Each day of the month grid lists its items in small text, week and day time grids sit one click away, and an overdue panel keeps missed items in view until you mark them done, move them or delete them.
 
+- Day notes: notes on a date that never go overdue and stay until you delete them.
 - Works offline after the first visit. All data stays on the device.
 - Optional sync between devices through a private GitHub repository of your own, using a fine-grained token you paste into Settings. The token is encrypted on the device and never leaves it except in calls to api.github.com.
 - No server, no account other than GitHub for sync, no analytics.
@@ -30,7 +31,7 @@ Per item, the newest edit wins. Each sync that changes something is a commit, so
 | sw.js | Offline worker: network first, caches only good responses, serves the last good copy on network failure or error status |
 | manifest.webmanifest, icon-*.png | Install metadata |
 | fonts/ | Figtree and Fraunces, SIL Open Font License |
-| tests/core.test.js | 32 unit tests: `node --test tests/core.test.js` |
+| tests/core.test.js | 36 unit tests: `node --test tests/core.test.js` |
 | tests/pwa_test.py | Browser test: install, offline reload, 404 site, dead server, token encryption, phone widths: `python3 tests/pwa_test.py` |
 | tools/make_icons.py | Regenerates the icons |
 

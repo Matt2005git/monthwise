@@ -217,3 +217,30 @@ test('sync: network failure is reported as offline', async () => {
 test('sync: missing settings', async () => {
   await assert.rejects(S.syncNow([], {}, 'tok', 'x', async () => null), (e) => e.kind === 'setup');
 });
+
+// ---------- day notes ----------
+test('day note shows on its date, first in the day, never done', () => {
+  const n = item({ id: 'n', kind: 'note', title: 'zz note', date: '2027-01-10' });
+  const t = item({ id: 't', title: 'aa task', date: '2027-01-10', start: '08:00' });
+  const occ = C.occurrencesOn([t, n], '2027-01-10');
+  assert.deepEqual(occ.map(o => o.item.id), ['n', 't']);
+  assert.equal(occ[0].done, false);
+  assert.ok(!C.occursOn(n, '2027-01-11'));
+});
+test('day note is never overdue, even years later', () => {
+  const n = item({ id: 'n', kind: 'note', date: '2020-01-01' });
+  assert.equal(C.overdueList([n], at('2027-06-01', '12:00')).length, 0);
+});
+test('day note stays through tombstone purge until deleted', () => {
+  const now = new Date('2027-06-01T00:00:00Z');
+  const n = item({ id: 'n', kind: 'note', date: '2020-01-01', updated: '2020-01-01T00:00:00Z' });
+  assert.equal(C.purgeTombstones([n], now, 90).length, 1);
+  const gone = C.tombstone(n, now);
+  assert.equal(gone.deleted, true);
+  assert.equal(C.mergeItems([gone], [n])[0].deleted, true);
+});
+test('day note validation', () => {
+  assert.equal(C.validateItem(item({ kind: 'note' })), null);
+  assert.equal(C.validateItem(item({ kind: 'note', start: '09:00' })), 'Day notes have no time');
+  assert.equal(C.validateItem(item({ kind: 'note', repeat: { freq: 'weekly' } })), 'Day notes do not repeat');
+});

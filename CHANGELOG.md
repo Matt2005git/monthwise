@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 (10 Dec 2026)
+- Day notes: "+ Note" button, or Type "Day note" in the editor. A note sits on its date in every view, shown first in italics with a pencil mark. It never goes overdue, has no time, repeat or Done tick, and stays until you delete it. Syncs like other items.
+
 ## 1.1.0 (9 Dec 2026)
 - Installable web app hosted on GitHub Pages, replacing the Windows (WebView2) and Android (Java WebView) shells of 1.0.0.
 - Offline worker, persistent storage request, landscape lock for month and week on phones.

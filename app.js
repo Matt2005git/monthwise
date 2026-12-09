@@ -7,7 +7,7 @@
   var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Rose'];
   var REPEAT_LABEL = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
   var SYNC_EVERY_MS = 5 * 60 * 1000;
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
 
   var state = {
     items: [],
@@ -173,6 +173,7 @@
       h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, segBtn('month', 'Month'), segBtn('week', 'Week'), segBtn('day', 'Day')),
       h('div', { class: 'spacer' }),
       h('div', { id: 'sync-chip', class: 'sync-chip' }),
+      h('button', { class: 'btn', title: 'Add a day note', onclick: function () { openEditor(null, state.sel, { kind: 'note' }); } }, '+ Note'),
       h('button', { class: 'btn primary', onclick: function () { openEditor(null, state.sel); } }, '+ New'),
       h('button', { class: 'icon-btn', 'aria-label': 'Settings', title: 'Settings', onclick: openSettings }, icon('gear'))
     ]);
@@ -253,7 +254,7 @@
 
   function chip(o, lateSet) {
     var it = o.item;
-    var cls = 'chip' + (o.done ? ' done' : '') + (lateSet[it.id + '|' + o.date] ? ' late' : '');
+    var cls = 'chip' + (C.isNote(it) ? ' daynote' : '') + (o.done ? ' done' : '') + (lateSet[it.id + '|' + o.date] ? ' late' : '');
     return h('li', { class: cls, style: '--bar:' + colourOf(it), title: (it.start ? fmtTime(it.start) + ' ' : '') + it.title,
       onclick: function (e) { e.stopPropagation(); openEditor(it, o.date); } },
       it.start ? h('span', { class: 'tm' }, fmtTime(it.start)) : null, h('span', { class: 'tt' }, it.title));
@@ -398,11 +399,29 @@
   // occDate: the date the item was opened on (matters for repeating items)
   function openEditor(item, occDate, preset) {
     var isNew = !item, it = item ? JSON.parse(JSON.stringify(item)) : {
-      id: C.newId(), title: '', date: occDate || state.sel, start: preset ? preset.start : '', end: preset ? preset.end : '',
+      id: C.newId(), title: '', date: occDate || state.sel, start: (preset && preset.start) || '', end: (preset && preset.end) || '',
       colour: 1, note: '', done: false, repeat: null, created: new Date().toISOString()
     };
+    if (isNew && preset && preset.kind === 'note') it.kind = 'note';
+    var asNote = C.isNote(it);
     var repeating = !!(it.repeat && it.repeat.freq);
     var title = h('input', { type: 'text', id: 'f-title', value: it.title, maxlength: 120, autofocus: true, placeholder: 'What needs doing' });
+    var kindTask = h('button', { type: 'button' }, 'Task');
+    var kindNote = h('button', { type: 'button' }, 'Day note');
+    var kindSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Type' }, kindTask, kindNote);
+    var kindHint = h('p', { class: 'hint' });
+    var taskRows = [];
+    function syncKind() {
+      kindTask.setAttribute('aria-pressed', asNote ? 'false' : 'true');
+      kindNote.setAttribute('aria-pressed', asNote ? 'true' : 'false');
+      taskRows.forEach(function (r) { r.hidden = asNote; });
+      title.placeholder = asNote ? 'Note for this day' : 'What needs doing';
+      kindHint.textContent = asNote ? 'Day notes never go overdue and stay until you delete them.' : '';
+      heading.textContent = (isNew ? 'New ' : 'Edit ') + (asNote ? 'day note' : 'item');
+      submitBtn.textContent = isNew ? (asNote ? 'Add note' : 'Add item') : 'Save';
+    }
+    kindTask.onclick = function () { asNote = false; syncKind(); };
+    kindNote.onclick = function () { asNote = true; syncKind(); };
     var date = h('input', { type: 'date', id: 'f-date', value: it.date });
     var timed = h('input', { type: 'checkbox', checked: !!it.start });
     var start = h('input', { type: 'time', value: it.start || '09:00', 'aria-label': 'Start time' });
@@ -450,6 +469,12 @@
       var chosen = sw.querySelector('input:checked');
       out.colour = chosen ? +chosen.value : 1;
       out.note = note.value;
+      if (asNote) {
+        out.kind = 'note'; out.start = ''; out.end = ''; out.repeat = null;
+        delete out.done; delete out.doneDates; delete out.skipDates;
+        return out;
+      }
+      delete out.kind;
       if (freq.value) {
         out.repeat = { freq: freq.value, interval: Math.max(1, Math.min(99, +every.value || 1)), until: until.value || null };
         out.doneDates = out.doneDates || []; out.skipDates = out.skipDates || [];
@@ -464,7 +489,7 @@
       var out = collect();
       var e = C.validateItem(out);
       if (e) { err.textContent = e; return; }
-      if (out.repeat) {
+      if (out.repeat && !asNote) {
         var od = occDate && C.occursOn(out, occDate) ? occDate : out.date;
         out = C.markDone(out, od, doneBox.checked);
       } else {
@@ -472,7 +497,7 @@
       }
       closeModal();
       upsert([out]);
-      toast(isNew ? 'Added' : 'Saved');
+      toast(isNew ? (asNote ? 'Note added' : 'Added') : 'Saved');
     }
 
     var left = h('div', { class: 'left' });
@@ -490,21 +515,32 @@
       return b;
     }
 
+    var heading = h('h2');
+    var submitBtn = h('button', { class: 'btn primary', type: 'submit' });
+    var timeRow = h('div', { class: 'row' }, h('label', null, 'Time'), h('div', { class: 'inline' }, h('label', { class: 'check' }, timed, 'Set a time'), times));
+    var repRow = h('div', { class: 'row' }, h('label', { for: 'f-rep' }, 'Repeat'), h('div', null, freq));
+    var repOptRow = h('div', { class: 'row' }, h('span'), h('div', null, repOpts, repHint));
+    var doneRow = h('div', { class: 'row' }, h('span'), h('label', { class: 'check' }, doneBox, doneLabel));
+    taskRows = [timeRow, repRow, repOptRow, doneRow];
+    // A repeating task keeps its type, so changing it cannot drop its done dates by accident.
+    var typeRow = repeating ? null : h('div', { class: 'row' }, h('label', null, 'Type'), h('div', null, kindSeg, kindHint));
     var form = h('form', { class: 'modal', onsubmit: function (e) { e.preventDefault(); save(); } },
-      h('h2', null, isNew ? 'New item' : 'Edit item'),
+      heading,
+      typeRow,
       field('Title', title, 'f-title'),
       field('Date', date, 'f-date'),
-      h('div', { class: 'row' }, h('label', null, 'Time'), h('div', { class: 'inline' }, h('label', { class: 'check' }, timed, 'Set a time'), times)),
+      timeRow,
       h('div', { class: 'row' }, h('label', null, 'Colour'), sw),
-      h('div', { class: 'row' }, h('label', { for: 'f-rep' }, 'Repeat'), h('div', null, freq)),
-      h('div', { class: 'row' }, h('span'), h('div', null, repOpts, repHint)),
+      repRow,
+      repOptRow,
       field('Note', note, 'f-note'),
-      h('div', { class: 'row' }, h('span'), h('label', { class: 'check' }, doneBox, doneLabel)),
+      doneRow,
       err,
       h('div', { class: 'actions' }, left,
         h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Cancel'),
-        h('button', { class: 'btn primary', type: 'submit' }, isNew ? 'Add item' : 'Save'))
+        submitBtn)
     );
+    syncKind();
     openModal(form);
   }
 

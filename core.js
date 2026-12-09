@@ -98,7 +98,11 @@
     }
   }
 
+  // Day notes: kind 'note'. Shown on their date, never done, never overdue, kept until deleted.
+  function isNote(item) { return !!item && item.kind === 'note'; }
+
   function isDoneOn(item, iso) {
+    if (isNote(item)) return false;
     if (item.repeat && item.repeat.freq) return !!(item.doneDates && item.doneDates.indexOf(iso) >= 0);
     return !!item.done;
   }
@@ -113,8 +117,10 @@
     out.sort(compareOcc);
     return out;
   }
-  // Timed items first by start time, then untimed by title
+  // Day notes first, then timed items by start time, then untimed by title
   function compareOcc(a, b) {
+    var na = isNote(a.item), nb = isNote(b.item);
+    if (na !== nb) return na ? -1 : 1;
     var ma = minutes(a.item.start), mb = minutes(b.item.start);
     if (ma !== null && mb !== null && ma !== mb) return ma - mb;
     if (ma !== null && mb === null) return -1;
@@ -141,7 +147,7 @@
     var today = toISO(now), out = [];
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      if (it.deleted) continue;
+      if (it.deleted || isNote(it)) continue;
       if (!it.repeat || !it.repeat.freq) {
         if (!it.done && occIsLate(it, it.date, now)) out.push({ item: it, date: it.date, done: false });
         continue;
@@ -220,6 +226,11 @@
     if (it.deleted) return null;
     if (!it.title || !String(it.title).trim()) return 'Add a title';
     if (!isValidISO(it.date)) return 'Pick a valid date';
+    if (isNote(it)) {
+      if (it.start || it.end) return 'Day notes have no time';
+      if (it.repeat) return 'Day notes do not repeat';
+      return null;
+    }
     var t = /^([01]\d|2[0-3]):[0-5]\d$/;
     if (it.start && !t.test(it.start)) return 'Start time must be HH:MM';
     if (it.end && !t.test(it.end)) return 'End time must be HH:MM';
@@ -292,7 +303,7 @@
   var Core = {
     pad: pad, toISO: toISO, parseISO: parseISO, isValidISO: isValidISO, addDays: addDays, diffDays: diffDays,
     daysInMonth: daysInMonth, weekday: weekday, startOfWeek: startOfWeek, weekDays: weekDays, monthGrid: monthGrid,
-    minutes: minutes, occursOn: occursOn, isDoneOn: isDoneOn, occurrencesOn: occurrencesOn,
+    minutes: minutes, isNote: isNote, occursOn: occursOn, isDoneOn: isDoneOn, occurrencesOn: occurrencesOn,
     occurrencesInRange: occurrencesInRange, overdueList: overdueList, markDone: markDone, skipDate: skipDate,
     reschedule: reschedule, tombstone: tombstone, newId: newId, validateItem: validateItem,
     mergeItems: mergeItems, purgeTombstones: purgeTombstones, canonical: canonical, layoutTimed: layoutTimed,
