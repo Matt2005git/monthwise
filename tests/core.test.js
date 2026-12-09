@@ -219,12 +219,12 @@ test('sync: missing settings', async () => {
 });
 
 // ---------- day notes ----------
-test('day note shows on its date, first in the day, never done', () => {
+test('day note shows on its date, last in the day, never done', () => {
   const n = item({ id: 'n', kind: 'note', title: 'zz note', date: '2027-01-10' });
   const t = item({ id: 't', title: 'aa task', date: '2027-01-10', start: '08:00' });
   const occ = C.occurrencesOn([t, n], '2027-01-10');
-  assert.deepEqual(occ.map(o => o.item.id), ['n', 't']);
-  assert.equal(occ[0].done, false);
+  assert.deepEqual(occ.map(o => o.item.id), ['t', 'n']);
+  assert.equal(occ[1].done, false);
   assert.ok(!C.occursOn(n, '2027-01-11'));
 });
 test('day note is never overdue, even years later', () => {

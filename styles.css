@@ -143,7 +143,7 @@ textarea { height: auto; padding: 8px 10px; resize: vertical; min-height: 64px; 
 .chip:hover { background: rgba(255, 255, 255, 0.07); }
 .chip .tm { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
 .chip .tt { overflow: hidden; text-overflow: ellipsis; }
-.chip.daynote { font-style: italic; color: #C9D6EA; }
+.chip.daynote { font-style: italic; color: color-mix(in srgb, var(--bar, var(--c1)) 80%, white); }
 .chip.daynote::before { width: 0; border-left: 2.5px dotted var(--bar, var(--c1)); background: none; }
 .chip.daynote .tt::before { content: '\270E\00a0'; font-style: normal; color: var(--muted); }
 .chip.done .tt { text-decoration: line-through; color: var(--faint); }

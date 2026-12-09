@@ -117,10 +117,10 @@
     out.sort(compareOcc);
     return out;
   }
-  // Day notes first, then timed items by start time, then untimed by title
+  // Timed items by start time, then untimed by title, then day notes last
   function compareOcc(a, b) {
     var na = isNote(a.item), nb = isNote(b.item);
-    if (na !== nb) return na ? -1 : 1;
+    if (na !== nb) return na ? 1 : -1;
     var ma = minutes(a.item.start), mb = minutes(b.item.start);
     if (ma !== null && mb !== null && ma !== mb) return ma - mb;
     if (ma !== null && mb === null) return -1;
