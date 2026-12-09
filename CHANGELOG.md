@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 (10 Dec 2026)
+- Task text takes the task's chosen colour, like day notes.
+- Overdue tasks in the calendar get an amber outline, amber tint and a "!" mark, so they stand out whatever their colour.
+
 ## 1.2.2 (10 Dec 2026)
 - Day notes pinned to the bottom of each month cell, beside the day number. Tasks stay at the top.
 - The + button in a month cell moved to the top-right corner.

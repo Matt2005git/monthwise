@@ -7,7 +7,7 @@
   var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Rose'];
   var REPEAT_LABEL = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
   var SYNC_EVERY_MS = 5 * 60 * 1000;
-  var VERSION = '1.2.2';
+  var VERSION = '1.2.3';
 
   var state = {
     items: [],
