@@ -7,7 +7,7 @@
   var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Rose'];
   var REPEAT_LABEL = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
   var SYNC_EVERY_MS = 5 * 60 * 1000;
-  var VERSION = '1.2.1';
+  var VERSION = '1.2.2';
 
   var state = {
     items: [],
@@ -280,15 +280,17 @@
     cells.forEach(function (iso) {
       var dt = C.parseISO(iso), wd = dt.getDay();
       var cls = 'cell' + (dt.getMonth() !== m ? ' out' : '') + (wd === 0 || wd === 6 ? ' we' : '') + (iso === t ? ' today' : '') + (iso === state.sel ? ' sel' : '');
+      // Tasks at the top of the cell, day notes pinned to the bottom beside the day number.
       var list = h('ul', { class: 'items' });
-      occ[iso].forEach(function (o) { list.appendChild(chip(o, late)); });
+      var notes = h('ul', { class: 'items notes' });
+      occ[iso].forEach(function (o) { (C.isNote(o.item) ? notes : list).appendChild(chip(o, late)); });
       var cell = h('div', { class: cls, role: 'gridcell', 'data-date': iso, tabindex: iso === state.sel ? '0' : '-1', 'aria-label': longDate(iso) + ', ' + occ[iso].length + ' items',
         onclick: function () { if (state.sel !== iso) setSel(iso); },
         ondblclick: function () { openEditor(null, iso); },
         onkeydown: function (e) { if (e.key === 'Enter') openEditor(null, iso); } },
         list,
         h('button', { class: 'add', 'aria-label': 'New item on ' + longDate(iso), onclick: function (e) { e.stopPropagation(); openEditor(null, iso); } }, icon('plus')),
-        h('span', { class: 'num' }, String(dt.getDate())));
+        h('div', { class: 'foot' }, notes, h('span', { class: 'num' }, String(dt.getDate()))));
       grid.appendChild(cell);
     });
     add(wrap, [dow, grid]);
@@ -306,7 +308,7 @@
       var lineH = kids.length ? kids[0].offsetHeight : 14;
       var fit = Math.max(0, Math.floor((ul.clientHeight + 2) / lineH) - 1);
       for (k = fit; k < kids.length; k++) kids[k].hidden = true;
-      var iso = ul.parentNode.getAttribute('data-date');
+      var iso = ul.closest('.cell').getAttribute('data-date');
       ul.appendChild(h('li', { class: 'more', onclick: (function (d) { return function (e) { e.stopPropagation(); state.sel = d; setView('day'); }; })(iso) }, '+' + (kids.length - fit) + ' more'));
     }
   }

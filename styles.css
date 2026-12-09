@@ -138,6 +138,7 @@ textarea { height: auto; padding: 8px 10px; resize: vertical; min-height: 64px; 
 .cell.out .num { opacity: 0.28; }
 .cell.out .items { opacity: 0.55; }
 .items { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: hidden; }
+.cell .items:not(.notes) { margin-right: 20px; }
 .chip { position: relative; display: flex; gap: 4px; align-items: baseline; font-size: var(--item-fs); line-height: 1.35; padding: 0 0 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-radius: 3px; }
 .chip::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 2.5px; border-radius: 2px; background: var(--bar, var(--c1)); }
 .chip:hover { background: rgba(255, 255, 255, 0.07); }
@@ -149,11 +150,14 @@ textarea { height: auto; padding: 8px 10px; resize: vertical; min-height: 64px; 
 .chip.done .tt { text-decoration: line-through; color: var(--faint); }
 .chip.late .tt { color: var(--amber); }
 .more { font-size: var(--item-fs); color: var(--blue); padding-left: 7px; cursor: pointer; line-height: 1.35; }
+.cell .foot { display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
+.cell .items.notes { flex: 1; min-width: 0; max-height: calc(var(--item-fs) * 1.35 * 3 + 2px); align-self: flex-end; }
+.cell .foot .num { margin-left: auto; }
 .num { align-self: flex-end; font-family: 'Fraunces', serif; font-weight: 300; font-size: var(--num-fs); line-height: 1; padding: 0 2px 2px; font-variant-numeric: lining-nums; }
 .cell.we .num { color: #B7C8E6; }
 .cell.today .num { color: var(--blue); font-weight: 500; }
 .cell.today::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: calc(var(--num-fs) * 1.45); height: calc(var(--num-fs) * 1.2); border-radius: 8px; background: rgba(76, 155, 255, 0.16); z-index: -0; pointer-events: none; }
-.cell .add { position: absolute; left: 4px; bottom: 3px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); opacity: 0; display: grid; place-items: center; padding: 0; }
+.cell .add { position: absolute; right: 3px; top: 3px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); opacity: 0; display: grid; place-items: center; padding: 0; }
 .cell:hover .add, .cell.sel .add { opacity: 1; }
 .cell .add:hover { background: var(--glass-strong); color: var(--text); }
 .cell .add svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; }
@@ -248,6 +252,8 @@ textarea { height: auto; padding: 8px 10px; resize: vertical; min-height: 64px; 
   .cell .num { position: absolute; right: 3px; bottom: 2px; padding: 0; }
   .cell.today::after { right: 1px; bottom: 1px; }
   .chip { padding-left: 5px; margin-right: 20px; }
+  .cell .items:not(.notes) { margin-right: 0; }
+  .cell .items.notes { max-height: calc(var(--item-fs) * 1.35 * 2 + 2px); }
   .more { padding-left: 5px; }
   .chip .tm { display: none; }
   .cell .add { display: none; }

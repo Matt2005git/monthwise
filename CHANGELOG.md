@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 (10 Dec 2026)
+- Day notes pinned to the bottom of each month cell, beside the day number. Tasks stay at the top.
+- The + button in a month cell moved to the top-right corner.
+
 ## 1.2.1 (10 Dec 2026)
 - Day note text takes the note's chosen colour.
 - Day notes list at the bottom of each day, below tasks.
