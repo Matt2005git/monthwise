@@ -4,10 +4,10 @@
   var C = window.Core;
 
   var COLOURS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
-  var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Rose', 'White'];
+  var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Red', 'White'];
   var REPEAT_LABEL = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
   var SYNC_EVERY_MS = 5 * 60 * 1000;
-  var VERSION = '1.2.4';
+  var VERSION = '1.2.5';
 
   var state = {
     items: [],

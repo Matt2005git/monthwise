@@ -1,6 +1,6 @@
 /* Monthwise offline worker. Network first so updates arrive. Only good (2xx) responses are cached.
    On a network failure or an error status (404, 5xx) it serves the last good copy. */
-const CACHE = 'monthwise-1.2.4';
+const CACHE = 'monthwise-1.2.5';
 const FILES = ['./', 'index.html', 'styles.css', 'core.js', 'sync.js', 'bridge.js', 'app.js',
   'fonts/figtree.woff2', 'fonts/fraunces.woff2', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];

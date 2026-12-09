@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.5 (10 Dec 2026)
+- Rose (pink) colour changed to bright red. Existing pink items show in red.
+
 ## 1.2.4 (10 Dec 2026)
 - White added as a sixth colour for tasks and day notes.
 
