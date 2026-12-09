@@ -3,11 +3,11 @@
   'use strict';
   var C = window.Core;
 
-  var COLOURS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
-  var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Rose'];
+  var COLOURS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
+  var COLOUR_NAMES = ['Blue', 'Teal', 'Violet', 'Amber', 'Rose', 'White'];
   var REPEAT_LABEL = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
   var SYNC_EVERY_MS = 5 * 60 * 1000;
-  var VERSION = '1.2.3';
+  var VERSION = '1.2.4';
 
   var state = {
     items: [],
@@ -69,7 +69,7 @@
     if (state.settings.hour24) return C.pad(hr) + ':00';
     return (hr % 12 || 12) + (hr < 12 ? ' am' : ' pm');
   }
-  function colourOf(it) { return COLOURS[((it.colour || 1) - 1) % 5]; }
+  function colourOf(it) { return COLOURS[((it.colour || 1) - 1) % COLOURS.length]; }
   function liveItems() { return state.items.filter(function (x) { return !x.deleted; }); }
   function findItem(id) { for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i]; return null; }
   function toast(msg) {
@@ -433,7 +433,7 @@
     timed.onchange = syncTimes; syncTimes();
 
     var sw = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Colour' });
-    for (var c = 1; c <= 5; c++) {
+    for (var c = 1; c <= COLOURS.length; c++) {
       var rid = 'sw' + c;
       sw.appendChild(h('input', { type: 'radio', name: 'colour', id: rid, value: c, checked: (it.colour || 1) === c }));
       sw.appendChild(h('label', { for: rid, style: '--sw:' + COLOURS[c - 1], title: COLOUR_NAMES[c - 1], 'aria-label': COLOUR_NAMES[c - 1] }));

@@ -14,7 +14,7 @@
   --faint: #5E708A;
   --blue: #4C9BFF;
   --amber: #F4A93C;
-  --c1: #4C9BFF; --c2: #2EC4B6; --c3: #A78BFA; --c4: #F4A93C; --c5: #F472B6;
+  --c1: #4C9BFF; --c2: #2EC4B6; --c3: #A78BFA; --c4: #F4A93C; --c5: #F472B6; --c6: #F2F5FA;
   --weekend: rgba(140, 170, 220, 0.045);
   --radius-l: 18px; --radius-m: 12px; --radius-s: 7px;
   --top-h: 60px;
@@ -210,7 +210,7 @@ textarea { height: auto; padding: 8px 10px; resize: vertical; min-height: 64px; 
 .swatches { display: flex; gap: 8px; }
 .swatches input { position: absolute; opacity: 0; pointer-events: none; }
 .swatches label { width: 24px; height: 24px; border-radius: 50%; background: var(--sw); cursor: pointer; border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.2) inset; }
-.swatches input:checked + label { border-color: var(--text); }
+.swatches input:checked + label { outline: 2px solid var(--blue); outline-offset: 2px; }
 .swatches input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
 .err { color: #FF9C9C; font-size: 13px; min-height: 18px; margin: 4px 0 0; }
 .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }

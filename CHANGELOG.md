@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.4 (10 Dec 2026)
+- White added as a sixth colour for tasks and day notes.
+
 ## 1.2.3 (10 Dec 2026)
 - Task text takes the task's chosen colour, like day notes.
 - Overdue tasks in the calendar get an amber outline, amber tint and a "!" mark, so they stand out whatever their colour.
